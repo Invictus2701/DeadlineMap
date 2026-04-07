@@ -1,0 +1,10 @@
+# Environnement virtuel Python (trop lourd, ~200 Mo)
+.venv/
+
+# Variables d'environnement (contient les mots de passe !)
+.env
+
+# Cache Python
+__pycache__/
+*.pyc
+

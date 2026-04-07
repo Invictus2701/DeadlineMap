@@ -1,0 +1,86 @@
+# Backend HTTP tests pour DeadlineMap
+# Serveur : http://127.0.0.1:5002
+
+############################################
+# ETUDIANTS
+############################################
+
+### 1) Inscription étudiant
+POST http://127.0.0.1:5002/etudiants/inscription
+Content-Type: application/json
+
+{
+  "prenom": "Jean",
+  "nom": "Dupont",
+  "email": "jean.dupont@example.com",
+  "mot_de_passe": "motdepasse123"
+}
+
+### 2) Connexion étudiant
+# IMPORTANT : exécuter cette requête EN PREMIER avant les routes protégées.
+# Elle crée un cookie de session qui sera automatiquement envoyé
+# avec les requêtes suivantes (dans PyCharm / VS Code REST Client).
+POST http://127.0.0.1:5002/etudiants/connexion
+Content-Type: application/json
+
+{
+  "email": "jean.dupont@example.com",
+  "mot_de_passe": "motdepasse123"
+}
+
+### 2b) Déconnexion (NOUVEAU)
+# Détruit la session côté serveur. Après cet appel,
+# les routes protégées renverront une erreur 401.
+POST http://127.0.0.1:5002/etudiants/deconnexion
+
+### 3) Profil étudiant (PROTÉGÉ — nécessite connexion préalable)
+GET http://127.0.0.1:5002/etudiants/2
+
+### 4) Modifier profil
+PUT http://127.0.0.1:5002/etudiants/2
+Content-Type: application/json
+
+{
+  "prenom": "Jean",
+  "nom": "Dupont Updated"
+}
+
+### 5) Supprimer compte
+DELETE http://127.0.0.1:5002/etudiants/2
+
+
+############################################
+# DEADLINES
+############################################
+
+### 6) Créer deadline
+POST http://127.0.0.1:5002/etudiants/6/deadlines
+Content-Type: application/json
+
+{
+  "titre": "Projet Python",
+  "description": "Terminer le projet Flask",
+  "date_echeance": "2026-05-01T23:59:00"
+}
+
+### 7) Lister deadlines
+GET http://127.0.0.1:5002/etudiants/6/deadlines
+
+### 8) Filtrer par période
+GET http://127.0.0.1:5002/etudiants/6/deadlines?debut=2026-04-01T00:00:00&fin=2026-06-01T00:00:00
+
+### 13) Récupérer deadline
+GET http://127.0.0.1:5002/deadlines/19
+
+### 14) Modifier deadline
+PUT http://127.0.0.1:5002/deadlines/3
+Content-Type: application/json
+
+{
+  "titre": "Projet Flask",
+  "date_echeance": "2026-05-10T23:59:00"
+}
+
+### 15) Supprimer deadline
+DELETE http://127.0.0.1:5002/deadlines/3
+

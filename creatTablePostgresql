@@ -1,0 +1,185 @@
+create type priorite_enum as enum ('Faible', 'Moyen', 'élevée', 'urgent');
+
+alter type priorite_enum owner to postgres;
+
+create type categorie_source_enum as enum ('scolaire', 'personel', 'profesionnel');
+
+alter type categorie_source_enum owner to postgres;
+
+create type categorie_ressource_enum as enum ('fichier', 'bibliotheque', 'lien');
+
+alter type categorie_ressource_enum owner to postgres;
+
+create table categorie_deadline
+(
+    id       serial
+        primary key,
+    priorite priorite_enum not null
+);
+
+alter table categorie_deadline
+    owner to postgres;
+
+create table etudiant
+(
+    etudiant_id  serial
+        primary key,
+    nom          varchar(100) not null,
+    prenom       varchar(100) not null,
+    email        varchar(255) not null
+        unique,
+    mot_de_passe text         not null
+);
+
+alter table etudiant
+    owner to postgres;
+
+create table source
+(
+    source_id serial
+        primary key,
+    nom       varchar(255)          not null,
+    categorie categorie_source_enum not null,
+    url       text                  not null,
+    etat      boolean default true  not null
+);
+
+alter table source
+    owner to postgres;
+
+create table etudiant_source
+(
+    etudiant_id integer not null
+        references etudiant
+            on delete cascade,
+    source_id   integer not null
+        references source
+            on delete cascade,
+    primary key (etudiant_id, source_id)
+);
+
+alter table etudiant_source
+    owner to postgres;
+
+create index idx_etudiant_source_etu
+    on etudiant_source (etudiant_id);
+
+create index idx_etudiant_source_src
+    on etudiant_source (source_id);
+
+create table evenement
+(
+    id          serial
+        primary key,
+    uid         uuid,
+    dt_stamp    timestamp with time zone default now() not null,
+    dt_debut    timestamp with time zone               not null,
+    dt_fin      timestamp with time zone               not null,
+    titre       varchar(255)                           not null,
+    description text,
+    lieux       varchar(255),
+    sequence    integer                  default 0     not null,
+    source_id   integer
+                                                       references source
+                                                           on delete set null
+);
+
+alter table evenement
+    owner to postgres;
+
+create index idx_evenement_source
+    on evenement (source_id);
+
+create table deadline
+(
+    deadline_id   serial
+        primary key,
+    titre         varchar(255)                           not null,
+    description   text,
+    categorie_id  integer
+                                                         references categorie_deadline
+                                                             on delete set null,
+    temps_estime  interval,
+    createur_id   integer                                not null
+        references etudiant
+            on delete cascade,
+    date_echeance timestamp with time zone               not null,
+    evenement_uid integer
+                                                         references evenement
+                                                             on delete set null,
+    created_at    timestamp with time zone default now() not null
+);
+
+alter table deadline
+    owner to postgres;
+
+create index idx_deadline_createur
+    on deadline (createur_id);
+
+create index idx_deadline_echeance
+    on deadline (date_echeance);
+
+create table sous_deadline
+(
+    parent_id integer not null
+        references deadline
+            on delete cascade,
+    enfant_id integer not null
+        references deadline
+            on delete cascade,
+    primary key (parent_id, enfant_id),
+    constraint no_self_reference
+        check (parent_id <> enfant_id)
+);
+
+alter table sous_deadline
+    owner to postgres;
+
+create table rappel
+(
+    rappel_id   serial
+        primary key,
+    deadline_id integer                  not null
+        references deadline
+            on delete cascade,
+    date_rappel timestamp with time zone not null,
+    message     text                     not null,
+    est_envoyee boolean default false    not null
+);
+
+alter table rappel
+    owner to postgres;
+
+create index idx_rappel_deadline
+    on rappel (deadline_id);
+
+create index idx_rappel_date
+    on rappel (date_rappel);
+
+create table ressource
+(
+    ressource_id   serial
+        primary key,
+    type_ressource categorie_ressource_enum not null,
+    nom            varchar(255)             not null,
+    description    text,
+    lien           text
+);
+
+alter table ressource
+    owner to postgres;
+
+create table deadline_ressource
+(
+    deadline_id  integer not null
+        references deadline
+            on delete cascade,
+    ressource_id integer not null
+        references ressource
+            on delete cascade,
+    primary key (deadline_id, ressource_id)
+);
+
+alter table deadline_ressource
+    owner to postgres;
+
